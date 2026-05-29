@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRIZOR.DZ — Haute Joaillerie & Courtage</title>
+    <style>
+        /* --- BRAND DESIGN SYSTEM & EXPANSIVE PALETTE --- */
+        :root {
+            --bg-matte: #f8f9fa;
+            --bg-surface: #ffffff;
+            --text-pure: #0a0c10;
+            --text-dim: #707a8a;
+            --gold-solid: #bc9c47;
+            --gold-gradient: linear-gradient(135deg, #ebd185, #bc9c47, #856927);
+            --border-fine: rgba(10, 12, 16, 0.06);
+            --shimmer-color: rgba(255, 255, 255, 0.6);
+            --warn-bg: rgba(188, 156, 71, 0.03);
+            --blur-tint: rgba(248, 249, 250, 0.8);
+            --overlay-bg: rgba(10, 12, 16, 0.4);
+        }
+
+        [data-theme="dark"] {
+            --bg-matte: #07080a;
+            --bg-surface: #0d0f13;
+            --text-pure: #f1f3f5;
+            --text-dim: #848e9c;
+            --gold-solid: #dfb756;
+            --gold-gradient: linear-gradient(135deg, #fff2cc, #dfb756, #a17c26);
+            --border-fine: rgba(241, 233, 245, 0.05);
+            --shimmer-color: rgba(255, 255, 255, 0.12);
+            --warn-bg: rgba(223, 183, 86, 0.02);
+            --blur-tint: rgba(7, 8, 10, 0.75);
+            --overlay-bg: rgba(0, 0, 0, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cinzel', 'Didot', 'Playfair Display', 'Noto Serif', serif;
+            letter-spacing: 0.08em;
+        }
+
+        body {
+            background-color: var(--bg-matte);
+            color: var(--text-pure);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+            transition: background-color 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.4s ease;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #interactive-mesh {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.6;
+            transition: transform 0.4s cubic-bezier(0.1, 0.8, 0.3, 1);
+        }
+
+        /* --- LUXURY ANIMATION SYSTEMS --- */
+        @keyframes breathIn {
+            0% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.02); opacity: 1; filter: drop-shadow(0 0 20px rgba(223, 183, 86, 0.15)); }
+            100% { transform: scale(1); opacity: 0.9; }
+        }
+        @keyframes panelReveal {
+            from { opacity: 0; transform: translateY(30px); filter: blur(4px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        /* --- SIGNATURE NAVIGATION --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 8%;
+            border-bottom: 1px solid var(--border-fine);
+            background: var(--blur-tint);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: background 0.5s ease;
+        }
+
+        .brand-zone {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            border: 1px solid var(--gold-solid);
+            padding: 3px;
+            transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+            animation: breathIn 5s infinite ease-in-out;
+        }
+
+        .brand-name {
+            font-size: 22px;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 0.4em;
+            background: var(--gold-gradient);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .control-link {
+            color: var(--text-dim);
+            font-size: 11px;
+            font-weight: 400;
+            text-transform: uppercase;
+            text-decoration: none;
+            cursor: pointer;
+            position: relative;
+            padding: 6px 0;
+            transition: color 0.3s ease;
+        }
+        .control-link::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px;
+            background: var(--gold-solid); transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .control-link:hover::after, .control-link.active::after { width: 100%; }
+        .control-link:hover, .control-link.active { color: var(--gold-solid); }
+
+        .vertical-divider { width: 1px; height: 16px; background: var(--border-fine); }
+
+        /* --- VIEWPORT MANAGEMENT --- */
+        .view-panel {
+            display: none !important;
+            width: 100%;
+            flex-direction: column;
+            z-index: 5;
+        }
+        .view-panel.active-view {
+            display: flex !important;
+            animation: panelReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        /* --- EXPANSIVE LANDING HERO --- */
+        .hero-layout {
+            align-items: center;
+            justify-content: center;
+            padding: 100px 0 60px 0;
+        }
+
+        .hero-main-presence {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            max-width: 900px;
+            padding: 0 40px 80px 40px;
+        }
+
+        .hero-showcase {
+            width: 160px;
+            height: 160px;
+            object-fit: contain;
+            margin-bottom: 45px;
+            border-bottom: 1px solid var(--gold-solid);
+            padding-bottom: 35px;
+            animation: breathIn 5s infinite ease-in-out;
+        }
+
+        .hero-title {
+            font-size: 64px;
+            font-weight: 200;
+            letter-spacing: 0.45em;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .hero-subtitle {
+            font-size: 13px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.7em;
+            margin-bottom: 60px;
+        }
+
+        .btn-discover {
+            background: transparent;
+            color: var(--text-pure);
+            border: 1px solid var(--text-pure);
+            padding: 18px 55px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+            transition: border-color 0.4s, color 0.4s;
+        }
+        .btn-discover:hover { border-color: var(--gold-solid); color: var(--gold-solid); }
+
+        .concept-section {
+            width: 100%;
+            max-width: 1400px;
+            margin-top: 60px;
+            padding: 80px 6%;
+            border-top: 1px solid var(--border-fine);
+            display: flex;
+            flex-direction: column;
+            gap: 60px;
+        }
+        .concept-header { text-align: center; }
+        .concept-header h2 { font-size: 26px; font-weight: 300; text-transform: uppercase; letter-spacing: 0.35em; margin-bottom: 12px; }
+        .concept-header p { font-size: 11px; text-transform: uppercase; color: var(--gold-solid); letter-spacing: 0.25em; }
+
+        .concept-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 50px; }
+        .concept-card {
+            background: var(--bg-surface); border: 1px solid var(--border-fine); padding: 50px 40px;
+            display: flex; flex-direction: column; gap: 20px; transition: border-color 0.4s, transform 0.4s;
+        }
+        .concept-card:hover { border-color: var(--gold-solid); transform: translateY(-4px); }
+        .concept-number { font-size: 32px; font-weight: 200; color: var(--gold-solid); font-style: italic; }
+        .concept-card h3 { font-size: 15px; font-weight: 400; text-transform: uppercase; letter-spacing: 0.15em; }
+        .concept-card p { font-size: 13.5px; line-height: 1.75; color: var(--text-dim); }
+
+        .geo-warning-banner {
+            width: 100%; max-width: 1400px; margin-top: 30px; padding: 30px 50px;
+            background: var(--warn-bg); border: 1px solid var(--border-fine);
+            display: flex; align-items: center; justify-content: center; gap: 25px;
+        }
+        .geo-warning-banner p { font-size: 12px; text-transform: uppercase; letter-spacing: 0.18em; color: var(--text-dim); }
+        .geo-warning-banner strong { color: var(--gold-solid); font-weight: 400; }
+
+        /* --- BOUTIQUE CATALOGUE --- */
+        .boutique-layout { width: 100%; max-width: 1600px; margin: 0 auto; padding: 70px 8%; display: flex; flex-direction: column; gap: 50px; }
+        .search-wrapper { width: 100%; max-width: 450px; }
+        .search-field {
+            width: 100%; background: transparent; border: none; border-bottom: 1px solid var(--border-fine);
+            padding: 14px 5px; color: var(--text-pure); font-size: 14px; letter-spacing: 0.1em;
+        }
+        .search-field:focus { outline: none; border-color: var(--gold-solid); }
+
+        .showcase-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 45px; width: 100%; }
+        
+        .item-card {
+            background: var(--bg-surface); border: 1px solid var(--border-fine); display: flex; flex-direction: column;
+            position: relative; opacity: 0; transform: translateY(20px); animation: panelReveal 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            transition: border-color 0.4s, transform 0.4s, box-shadow 0.4s; cursor: pointer;
+        }
+        .item-card:hover { border-color: var(--gold-solid); transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.04); }
+        
+        /* MULTI-IMAGE CAROUSEL ENGINE CLASS */
+        .item-graphic-box { 
+            width: 100%; height: 340px; background: rgba(0, 0, 0, 0.015); 
+            display: flex; align-items: center; justify-content: center; 
+            overflow: hidden; border-bottom: 1px solid var(--border-fine); position: relative; 
+        }
+        [data-theme="dark"] .item-graphic-box { background: rgba(0, 0, 0, 0.15); }
+        .item-img, .checkout-preview-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s; display: none; }
+        .item-img.visible-img, .checkout-preview-img.visible-img { display: block; }
+        .item-card:hover .item-img { transform: scale(1.06); }
+        .item-fallback { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.2em; display: none; }
+        .item-fallback.visible-img { display: block; }
+
+        /* CAROUSEL CONTROLS (OPTIMIZED FOR TOUCH & MOBILE CLICK) */
+        .carousel-nav {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(4px);
+            border: 1px solid var(--border-fine); color: #0a0c10;
+            width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+            font-size: 22px; font-weight: bold; cursor: pointer; z-index: 10; transition: all 0.3s;
+            user-select: none; -webkit-user-select: none;
+            border-radius: 50%;
+        }
+        [data-theme="dark"] .carousel-nav { background: rgba(13, 15, 19, 0.85); color: #f1f3f5; }
+        .carousel-nav:hover { background: var(--gold-solid); color: #08090c; border-color: var(--gold-solid); }
+        .carousel-prev { left: 12px; }
+        .carousel-next { right: 12px; }
+
+        .item-details { padding: 30px; display: flex; flex-direction: column; gap: 10px; }
+        .item-name { font-size: 16px; font-weight: 400; text-transform: uppercase; letter-spacing: 0.15em; }
+        .item-cost { font-size: 14px; color: var(--gold-solid); font-weight: 300; }
+
+        .empty-notice { grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--text-dim); font-size: 11px; text-transform: uppercase; letter-spacing: 0.25em; border: 1px dashed var(--border-fine); }
+
+        /* --- FIXED PRIVATE MANAGEMENT CONTROLS --- */
+        .admin-layout { 
+            position: fixed; top: 109px; left: 0; width: 100%; height: calc(100vh - 109px); 
+            background: var(--bg-matte); display: none; flex-direction: row; z-index: 500; 
+        }
+        .admin-panel-sidebar { width: 420px; background: var(--bg-surface); border-right: 1px solid var(--border-fine); padding: 60px 45px; display: flex; flex-direction: column; gap: 35px; overflow-y: auto; }
+        .panel-title { font-size: 20px; font-weight: 300; text-transform: uppercase; letter-spacing: 0.25em; border-bottom: 1px solid var(--gold-solid); padding-bottom: 18px; margin-bottom: 15px; }
+        
+        .form-row { display: flex; flex-direction: column; gap: 10px; }
+        .form-row label { font-size: 11px; text-transform: uppercase; color: var(--text-dim); letter-spacing: 0.15em; }
+        .classic-input, .classic-select { width: 100%; background: var(--bg-matte); border: 1px solid var(--border-fine); padding: 14px 18px; color: var(--text-pure); font-size: 13px; border-radius: 0; -webkit-appearance: none; }
+        .classic-input:focus, .classic-select:focus { outline: none; border-color: var(--text-dim); }
+        .classic-input:disabled { opacity: 0.65; background: rgba(0,0,0,0.03); cursor: not-allowed; color: var(--gold-solid); }
+
+        .phone-input-container { display: flex; align-items: center; background: var(--bg-matte); border: 1px solid var(--border-fine); }
+        .phone-prefix { padding: 0 15px; font-size: 13px; color: var(--gold-solid); font-weight: 500; border-right: 1px solid var(--border-fine); user-select: none; }
+        .phone-input-container .classic-input { border: none !important; }
+
+        .btn-action { background: var(--gold-solid); color: #08090c; border: none; padding: 18px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.2em; cursor: pointer; transition: opacity 0.3s; }
+        .btn-action:hover { opacity: 0.95; }
+
+        .admin-preview-stage { flex: 1; padding: 60px; display: flex; flex-direction: column; gap: 60px; background: rgba(0,0,0,0.005); overflow-y: auto; }
+        .stage-title { font-size: 14px; text-transform: uppercase; color: var(--text-dim); letter-spacing: 0.25em; border-bottom: 1px solid var(--border-fine); padding-bottom: 10px; }
+
+        /* ORDERS TRACKING DASHBOARD SYSTEM */
+        .orders-container { display: flex; flex-direction: column; gap: 20px; width: 100%; }
+        .luxury-table-wrapper { width: 100%; overflow-x: auto; background: var(--bg-surface); border: 1px solid var(--border-fine); }
+        .luxury-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+        .luxury-table th { background: rgba(0,0,0,0.02); color: var(--text-dim); font-weight: 400; text-transform: uppercase; padding: 18px 24px; border-bottom: 1px solid var(--border-fine); font-size: 11px; }
+        [data-theme="dark"] .luxury-table th { background: rgba(255,255,255,0.02); }
+        .luxury-table td { padding: 18px 24px; border-bottom: 1px solid var(--border-fine); color: var(--text-pure); font-family: sans-serif; letter-spacing: 0.02em; }
+        .luxury-table tr:last-child td { border-bottom: none; }
+        .table-gold-txt { font-family: 'Cinzel', serif !important; color: var(--gold-solid); letter-spacing: 0.05em; }
+
+        .panel-anchor { position: fixed; bottom: 35px; right: 45px; color: var(--text-dim); font-size: 10px; text-transform: uppercase; text-decoration: none; letter-spacing: 0.35em; cursor: pointer; z-index: 99; padding: 6px; }
+        .panel-anchor:hover { color: var(--gold-solid); }
+
+        /* --- PREMIUM MODAL OVERLAY --- */
+        .checkout-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--overlay-bg); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            z-index: 1000; display: none; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.5s ease; padding: 20px;
+        }
+        .checkout-overlay.active-modal { display: flex; opacity: 1; }
+
+        .checkout-container {
+            background: var(--bg-surface); border: 1px solid var(--border-fine);
+            width: 100%; max-width: 1050px; max-height: calc(100vh - 40px);
+            display: flex; transform: scale(0.95); filter: blur(10px);
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s; overflow: hidden;
+        }
+        .checkout-overlay.active-modal .checkout-container { transform: scale(1); filter: blur(0); }
+
+        .checkout-preview {
+            width: 45%; background: rgba(0, 0, 0, 0.02); border-right: 1px solid var(--border-fine);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 40px; text-align: center; gap: 25px; overflow-y: auto;
+        }
+        [data-theme="dark"] .checkout-preview { background: rgba(0, 0, 0, 0.2); }
+        .checkout-preview-frame { width: 100%; height: 340px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-fine); background: var(--bg-matte); overflow: hidden; position: relative; }
+        .checkout-preview-name { font-size: 18px; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 300; }
+        .checkout-preview-price { font-size: 15px; color: var(--gold-solid); }
+
+        .checkout-form-side { flex: 1; padding: 50px 60px; display: flex; flex-direction: column; gap: 20px; position: relative; overflow-y: auto; }
+        .checkout-close-btn { position: absolute; top: 25px; right: 35px; background: transparent; border: none; color: var(--text-dim); font-size: 20px; cursor: pointer; z-index: 10; }
+        .checkout-close-btn:hover { color: var(--gold-solid); }
+
+        /* --- ADVANCED MOBILE RECONCILIATION & RESPONSIVE ADAPTATIONS --- */
+        @media (max-width: 992px) {
+            header { padding: 20px 5%; }
+            .brand-name { font-size: 18px; letter-spacing: 0.25em; }
+            .nav-controls { gap: 15px; }
+            
+            .hero-title { font-size: 38px; letter-spacing: 0.2em; }
+            .hero-subtitle { font-size: 11px; letter-spacing: 0.4em; margin-bottom: 40px; }
+            .btn-discover { padding: 15px 35px; width: 100%; }
+
+            .admin-layout { flex-direction: column; top: 89px; height: calc(100vh - 89px); overflow-y: auto; }
+            .admin-panel-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border-fine); padding: 30px 20px; shrink: 0; gap: 20px; }
+            .admin-preview-stage { width: 100%; padding: 30px 20px; }
+            
+            .checkout-container { flex-direction: column; height: 100%; max-height: calc(100vh - 40px); overflow-y: auto; }
+            .checkout-preview { width: 100%; border-right: none; border-bottom: 1px solid var(--border-fine); padding: 25px; gap: 15px; }
+            .checkout-preview-frame { height: 260px; }
+            .checkout-form-side { padding: 30px 20px; overflow-y: visible; }
+            .checkout-close-btn { top: 15px; right: 20px; font-size: 24px; }
+
+            .concept-grid { grid-template-columns: 1fr; gap: 25px; }
+            .concept-card { padding: 30px 25px; }
+            .geo-warning-banner { padding: 20px; flex-direction: column; text-align: center; gap: 10px; }
+            .panel-anchor { bottom: 20px; right: 20px; background: var(--bg-surface); border: 1px solid var(--border-fine); padding: 8px 12px; }
+        }
+
+        body.rtl-flow { direction: rtl; }
+        body.rtl-flow .admin-panel-sidebar { border-right: none; border-left: 1px solid var(--border-fine); }
+        body.rtl-flow .panel-anchor { right: auto; left: 45px; }
+        @media (max-width: 992px) { body.rtl-flow .panel-anchor { left: 20px; right: auto; } }
+        body.rtl-flow .checkout-preview { border-right: none; border-left: 1px solid var(--border-fine); }
+        body.rtl-flow .checkout-close-btn { right: auto; left: 35px; }
+        @media (max-width: 992px) { body.rtl-flow .checkout-close-btn { left: 20px; } }
+        body.rtl-flow .phone-prefix { border-right: none; border-left: 1px solid var(--border-fine); }
+        body.rtl-flow .luxury-table { text-align: right; }
+        body.rtl-flow .carousel-prev { left: auto; right: 12px; }
+        body.rtl-flow .carousel-next { right: auto; left: 12px; }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <svg id="interactive-mesh" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <pattern id="grid-pattern" width="80" height="80" patternUnits="userSpaceOnUse">
+                <path d="M 80 0 L 0 0 0 80" fill="none" stroke="rgba(223,183,86,0.03)" stroke-width="1"/>
+            </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#grid-pattern)" />
+    </svg>
+
+    <!-- HEADER LOGO ZONE -->
+    <header>
+        <div class="brand-zone" onclick="switchView('hero')">
+            <img class="brand-logo" src="706376885_1976562686325690_3446190778077778308_n.jpg" alt="Trizor Core Asset">
+            <div class="brand-name">Trizor.dz</div>
+        </div>
+        <nav class="nav-controls">
+            <span class="control-link" id="theme-link" onclick="toggleThemeSystem()">LIGHT</span>
+            <div class="vertical-divider"></div>
+            <span class="control-link active" id="lnk-fr" onclick="changeLanguage('fr')">FR</span>
+            <span class="control-link" id="lnk-en" onclick="changeLanguage('en')">EN</span>
+            <span class="control-link" id="lnk-ar" onclick="changeLanguage('ar')">AR</span>
+        </nav>
+    </header>
+
+    <!-- PANEL 1: HERO VIEW -->
+    <main id="pane-hero" class="view-panel active-view hero-layout">
+        <div class="hero-main-presence">
+            <img class="hero-showcase" src="706376885_1976562686325690_3446190778077778308_n.jpg" alt="Trizor Showcase">
+            <h1 class="hero-title">Trizor.dz</h1>
+            <div class="hero-subtitle" id="hero-tag">L'Atelier d'Or</div>
+            <button class="btn-discover" id="hero-action" onclick="switchView('boutique')">Découvrir le catalogue</button>
+        </div>
+
+        <section class="concept-section">
+            <div class="concept-header">
+                <h2 id="concept-main-title">Notre Concept</h2>
+                <p id="concept-sub-title">Une passerelle de confiance pour votre or</p>
+            </div>
+            <div class="concept-grid">
+                <div class="concept-card">
+                    <span class="concept-number">01.</span>
+                    <h3 id="concept-c1-t">Confiez votre Or</h3>
+                    <p id="concept-c1-d">Vous possédez des pièces ou des bijoux en or que vous souhaitez valoriser ? Nous les prenons en charge au sein de notre atelier avec une expertise haut de gamme.</p>
+                </div>
+                <div class="concept-card">
+                    <span class="concept-number">02.</span>
+                    <h3 id="concept-c2-t">Vente Privée</h3>
+                    <p id="concept-c2-d">Nous nous occupons de trouver l'acheteur idéal à travers notre catalogue exclusif. Nous valorisons vos biens au prix le plus juste du marché.</p>
+                </div>
+                <div class="concept-card">
+                    <span class="concept-number">03.</span>
+                    <h3 id="concept-c3-t">Commission Transparente</h3>
+                    <p id="concept-c3-d">Une fois la transaction finalisée avec succès, vous récupérez votre gain de manière sécurisée. Nous prélevons simplement un léger pourcentage pour notre service d'intermédiaire.</p>
+                </div>
+            </div>
+            <div class="geo-warning-banner" id="geo-banner">
+                <span class="warning-icon">✦</span>
+                <p id="geo-warning-text">Note importante : Nos services d'expertise et de dépôt physique opèrent exclusivement sur la wilaya d'<strong>Oran</strong> pour le moment.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- PANEL 2: SHOWCASE CATALOGUE -->
+    <div id="pane-boutique" class="view-panel boutique-layout">
+        <div class="search-wrapper">
+            <input type="text" class="search-field" id="search-input" placeholder="Rechercher une collection...">
+        </div>
+        <div class="showcase-grid" id="main-storefront-grid">
+            <div class="empty-notice" id="msg-empty-store">Aucun produit disponible pour le moment.</div>
+        </div>
+    </div>
+
+    <!-- PANEL 3: MANAGEMENT ENVIRONMENT WITH LIVE DATABASE ORDERS LINK -->
+    <div id="pane-management" class="admin-layout">
+        <aside class="admin-panel-sidebar">
+            <h2 class="panel-title" id="panel-title-text">Atelier Privé</h2>
+            <div class="form-row">
+                <label id="lbl-form-img">Fichiers Images (Séparés par une virgule)</label>
+                <input type="text" class="classic-input" id="inp-img" placeholder="Ex: bague1.png, bague2.png">
+            </div>
+            <div class="form-row">
+                <label id="lbl-form-name">Désignation du Produit</label>
+                <input type="text" class="classic-input" id="inp-name" placeholder="Ex: Pack Or Premium">
+            </div>
+            <div class="form-row">
+                <label id="lbl-form-price">Valeur d'Échange (DA)</label>
+                <input type="text" class="classic-input" id="inp-price" placeholder="Ex: 45,000 DA">
+            </div>
+            <button class="btn-action" id="btn-form-submit" onclick="executePublish()">Publier l'Article</button>
+            <button class="btn-action" id="btn-form-return" style="background:transparent; color:var(--text-dim); border: 1px solid var(--border-fine);" onclick="switchView('boutique')">Retour Boutique</button>
+        </aside>
+
+        <main class="admin-preview-stage">
+            <div>
+                <div class="stage-title" id="panel-stage-title">Aperçu du Flux en Direct</div>
+                <div class="showcase-grid" id="admin-mirror-grid" style="margin-top: 25px;">
+                    <div class="empty-notice" id="msg-empty-admin">Aucun produit disponible.</div>
+                </div>
+            </div>
+
+            <!-- LIVE INCOMING ORDERS DATABASE INTERFACE -->
+            <div class="orders-container">
+                <div class="stage-title" id="panel-orders-title">Commandes Reçues (Live Stream)</div>
+                <div class="luxury-table-wrapper">
+                    <table class="luxury-table">
+                        <thead>
+                            <tr>
+                                <th id="th-date">Date / Heure</th>
+                                <th id="th-prod">Article</th>
+                                <th id="th-price">Prix (DA)</th>
+                                <th id="th-client">Acheteur</th>
+                                <th id="th-phone">Téléphone</th>
+                                <th id="th-city-col">Ville (Oran)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-log-rows">
+                            <tr>
+                                <td colspan="6" class="empty-notice" id="msg-empty-orders" style="border:none;">Aucune commande enregistrée pour le moment.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- THE HIGH END SECURED CHECKOUT WINDOW FRAME -->
+    <div id="checkout-modal" class="checkout-overlay">
+        <div class="checkout-container">
+            <div class="checkout-preview">
+                <div class="checkout-preview-frame" id="chk-preview-box"></div>
+                <h2 class="checkout-preview-name" id="chk-preview-title">Désignation</h2>
+                <span class="checkout-preview-price" id="chk-preview-cost">0 DA</span>
+            </div>
+
+            <div class="checkout-form-side">
+                <button class="checkout-close-btn" onclick="closeCheckoutSystem()">✕</button>
+                <h2 class="panel-title" id="chk-form-heading">Acquisition Sécurisée</h2>
+                <div class="form-row">
+                    <label id="lbl-chk-firstname">Prénom</label>
+                    <input type="text" class="classic-input" id="client-firstname" placeholder="Ex: Karim">
+                </div>
+                <div class="form-row">
+                    <label id="lbl-chk-lastname">Nom</label>
+                    <input type="text" class="classic-input" id="client-lastname" placeholder="Ex: Mansouri">
+                </div>
+                <div class="form-row">
+                    <label id="lbl-chk-phone">Numéro de Téléphone (Algérie)</label>
+                    <div class="phone-input-container">
+                        <span class="phone-prefix">+213</span>
+                        <input type="tel" class="classic-input" id="client-phone" placeholder="Ex: 555123456" maxlength="9">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label id="lbl-chk-wilaya">Wilaya</label>
+                    <input type="text" class="classic-input" id="client-wilaya" value="31 — Oran" disabled>
+                </div>
+                <div class="form-row">
+                    <label id="lbl-chk-city">Commune / Ville d'Oran</label>
+                    <select class="classic-select" id="client-city">
+                        <option value="Ain El Biya">Ain El Biya (عين البية)</option>
+                        <option value="Ain El Kerma">Ain El Kerma (عين الكرمة)</option>
+                        <option value="Ain El Turk">Ain El Turk (عين الترك)</option>
+                        <option value="Arzew">Arzew (ارزيو)</option>
+                        <option value="Ben Freha">Ben Freha (بن فريحة)</option>
+                        <option value="Bethioua">Bethioua (بطيوة)</option>
+                        <option value="Bir El Djir">Bir El Djir (بئر الجير)</option>
+                        <option value="Boufatis">Boufatis (بوفاطيس)</option>
+                        <option value="Bousfer">Bousfer (بوسفر)</option>
+                        <option value="El Ançor">El Ançor (العنصر)</option>
+                        <option value="El Braya">El Braya (البرية)</option>
+                        <option value="El Kerma">El Kerma (الكرمة)</option>
+                        <option value="Gdyel">Gdyel (قديل)</option>
+                        <option value="Hassi Ben Okba">Hassi Ben Okba (حاسي بن عقبة)</option>
+                        <option value="Hassi Bounif">Hassi Bounif (حاسي بونيف)</option>
+                        <option value="Hassi Mefsoukh">Hassi Mefsoukh (حاسي مفسوخ)</option>
+                        <option value="Marsat El Hadjadj">Marsat El Hadjadj (مرسى الحجاج)</option>
+                        <option value="Mers El Kebir">Mers El Kebir (المرسى الكبير)</option>
+                        <option value="Messerghin">Messerghin (مسرغين)</option>
+                        <option value="Oran Ville" selected>Oran Ville (وهران المدينة)</option>
+                        <option value="Oued Tlelat">Oued Tlelat (وادي تليلات)</option>
+                        <option value="Sidi Benyebka">Sidi Benyebka (سيدي بن يبقى)</option>
+                        <option value="Sidi Chami">Sidi Chami (سيدي الشحمي)</option>
+                        <option value="Tafraoui">Tafraoui (طفراوي)</option>
+                        <option value="Sidi Maarouf">Sidi Maarouf (سيدي معروف)</option>
+                        <option value="Es Senia">Es Senia (السانية)</option>
+                    </select>
+                </div>
+                <button class="btn-action" id="btn-chk-submit" onclick="submitAcquisitionOrder()">Confirmer la Demande</button>
+            </div>
+        </div>
+    </div>
+
+    <a class="panel-anchor" id="anchor-access" onclick="requestSecureAccess()">[ Atelier ]</a>
+
+    <!-- ENGINE CONTROLLERS WITH LIVE RECORD ARRAYS -->
+    <script>
+        const localizations = {
+            fr: {
+                tagline: "L'Atelier d'Or", discover: "Découvrir le catalogue", searchPlaceholder: "Rechercher une collection...",
+                emptyNotice: "Aucun produit disponible pour le moment.", panelTitle: "Atelier Privé", lblImg: "Fichiers Images (Séparés par une virgule)",
+                lblName: "Désignation du Produit", lblPrice: "Valeur d'Échange (DA)", btnPublish: "Publier l'Article",
+                btnReturn: "Retour Boutique", stageTitle: "Aperçu du Flux en Direct", errorFields: "Veuillez remplir les champs obligatoires (Désignation et Valeur).",
+                successNotify: "L'article a été forgé et ajouté au catalogue.", securityPrompt: "Code de vérification de l'Atelier requis :",
+                securityDenial: "Signature erronée. Accès refusé.", isRtl: false,
+                conceptTitle: "Notre Concept", conceptSub: "Une passerelle de confiance pour votre or",
+                c1T: "Confiez votre Or", c1D: "Vous possédez des pièces ou des bijoux en or que vous souhaitez valoriser ? Nous les prenons en charge au sein de notre atelier avec une expertise haut de gamme.",
+                c2T: "Vente Privée", c2D: "Nous nous occupons de trouver l'acheteur idéal à travers notre catalogue exclusif. Nous valorisons vos biens au prix le plus juste du marché.",
+                c3T: "Commission Transparente", c3D: "Une fois la transaction finalisée avec succès, vous récupérez votre gain de manière sécurisée. Nous prélevons simplement un léger pourcentage pour notre service d'intermédiaire.",
+                geoWarning: "Note importante : Nos services d'expertise et de dépôt physique opèrent exclusivement sur la wilaya d'<strong>Oran</strong> pour le moment.",
+                chkHeading: "Acquisition Sécurisée", chkFirst: "Prénom", chkLast: "Nom", chkPhone: "Numéro de Téléphone (Algérie)",
+                chkCity: "Commune / Ville d'Oran", chkConfirm: "Confirmer la Demande", errForm: "Veuillez remplir tous vos détails d'identification.",
+                errPhone: "Format de téléphone invalide. Saisissez 9 chiffres commençant par 5, 6 ou 7.", orderSuccess: "Votre demande de transaction a bien été enregistrée. Notre courtier va vous contacter.",
+                panelOrders: "Commandes Reçues (Live Stream)", thDate: "Date / Heure", thProd: "Article", thPrice: "Prix (DA)", thClient: "Acheteur", thPhone: "Téléphone", thCityCol: "Ville (Oran)", noOrders: "Aucune commande enregistrée pour le moment."
+            },
+            en: {
+                tagline: "The Gold Atelier", discover: "Browse the collection", searchPlaceholder: "Search collections...",
+                emptyNotice: "No items available at the moment.", panelTitle: "Private Atelier", lblImg: "Image Files (Comma separated)",
+                lblName: "Product Designation", lblPrice: "Exchange Value (DA)", btnPublish: "Publish Item",
+                btnReturn: "Back to Shop", stageTitle: "Live Stream Preview", errorFields: "Please fill out required fields (Designation and Value).",
+                successNotify: "The item has been forged and listed in the collection.", securityPrompt: "Atelier Verification Key Required:",
+                securityDenial: "Incorrect signature. Access denied.", isRtl: false,
+                conceptTitle: "Our Concept", conceptSub: "A trusted gateway for your gold",
+                c1T: "Entrust Your Gold", c1D: "Do you own gold coins or jewelry that you wish to liquidate? We take full charge of them within our atelier with high-end premium care.",
+                c2T: "Private Brokerage", c2D: "We handle finding the perfect buyer through our exclusive luxury catalog, showcasing your valuables at the fairest market price.",
+                c3T: "Transparent Fee", c3D: "Once the transaction is successfully completed, you securely receive your payouts. We simply keep a micro percentage for our matching services.",
+                geoWarning: "Important note: Our verification and physical appraisal services are currently operating exclusively within the wilaya of <strong>Oran</strong>.",
+                chkHeading: "Secured Acquisition", chkFirst: "First Name", chkLast: "Last Name", chkPhone: "Phone Number (Algeria)",
+                chkCity: "Commune / Oran City Sector", chkConfirm: "Confirm Acquisition", errForm: "Please fill out all identification details.",
+                errPhone: "Invalid phone setup. Enter 9 digits starting with 5, 6 or 7.", orderSuccess: "Your acquisition request has been registered. Our private broker will call you shortly.",
+                panelOrders: "Received Orders (Live Stream)", thDate: "Date / Time", thProd: "Product", thPrice: "Price (DA)", thClient: "Buyer", thPhone: "Phone", thCityCol: "City (Oran)", noOrders: "No orders registered yet."
+            },
+            ar: {
+                tagline: "ورشة الذهب", discover: "تصفح المجموعة", searchPlaceholder: "ابحث في التشكيلة...",
+                emptyNotice: "لا توجد قطع معروضة حالياً.", panelTitle: "الورشة الخاصة", lblImg: "ملفات الصور (مفصولة بفاصلة)",
+                lblName: "مسمى المنتج", lblPrice: "قيمة التبادل (دج)", btnPublish: "نشر القطعة",
+                btnReturn: "العودة للمتجر", stageTitle: "معاينة البث المباشر للمتجر", errorFields: "يرجى ملء الحقول المطلوبة (المسمى والقيمة).",
+                successNotify: "تم صياغة القطعة وإضافتها للمجموعة بنجاح.", securityPrompt: "مطلوب رمز التحقق للولوج للورشة:",
+                securityDenial: "الرمز غير صحيح. تم رفض الإذن.", isRtl: true,
+                conceptTitle: "مفهومنا", conceptSub: "بوابة موثوقة لبيع ذهبكم",
+                c1T: "إيداع الذهب", c1D: "هل تملكون مجوهرات أو قطعاً ذهبية تودون بيعها؟ نحن نتولى فحصها وعرضها في ورشتنا بكل احترافية وأمان.",
+                c2T: "بيع خاص", c2D: "نحن نتكفل بالبحث عن المشتري المناسب من خلال كتالوجنا الحصري، مع تقييم ممتلكاتكم بأفضل الأسعار في السوق.",
+                c3T: "عمولة شفافة", c3D: "بعد إتمام عملية البيع بنجاح، تستلمون مستحقاتكم بشكل آمن، بينما نقتطع نحن نسبة صغيرة مقابل خدمات الوساطة المعروضة.",
+                geoWarning: "ملاحظة هامة: خدمات المعاينة والإيداع الفعلي متوفرة حالياً حصرياً في ولاية <strong>وهران</strong> فقط.",
+                chkHeading: "طلب حجز آمن", chkFirst: "الاسم الأول", chkLast: "اللقب", chkPhone: "رقم الهاتف (الجزائر)",
+                chkCity: "البلدية / دائرة وهران", chkConfirm: "تأكيد الطلب", errForm: "يرجى ملء جميع الحقول الشخصية المطلوبة.",
+                errPhone: "رقم الهاتف غير صحيح. يرجى إدخال 9 أرقام تبدأ بـ 5 أو 6 أو 7.", orderSuccess: "تم تسجيل طلبك بنجاح. سيتصل بك وكيلنا الخاص قريباً لإتمام العملية.",
+                panelOrders: "الطلبات الواردة (تحديث مباشر)", thDate: "التاريخ / الوقت", thProd: "المنتج", thPrice: "السعر (دج)", thClient: "المشتري", thPhone: "الهاتف", thCityCol: "البلدية (وهران)", noOrders: "لا توجد طلبات مسجلة حتى الآن."
+            }
+        };
+
+        let activeLanguage = 'fr';
+        let itemsCount = 0;
+        let ordersDatabase = [];
+
+        document.addEventListener('mousemove', (e) => {
+            if (window.innerWidth > 992) {
+                const mesh = document.getElementById('interactive-mesh');
+                mesh.style.transform = `translate(${(e.clientX - window.innerWidth / 2) * 0.02}px, ${(e.clientY - window.innerHeight / 2) * 0.02}px)`;
+            }
+        });
+
+        function toggleThemeSystem() {
+            const body = document.body;
+            const isDark = body.getAttribute('data-theme') === 'dark';
+            body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            document.getElementById('theme-link').innerText = isDark ? "DARK" : "LIGHT";
+        }
+
+        function switchView(targetView) {
+            const adminPanel = document.getElementById('pane-management');
+            
+            document.querySelectorAll('.view-panel').forEach(view => view.classList.remove('active-view'));
+            adminPanel.style.display = "none";
+
+            if (targetView === 'management') {
+                adminPanel.style.display = "flex";
+                synchronizeDashboards();
+            } else {
+                const selectedView = document.getElementById(`pane-${targetView}`);
+                if (selectedView) selectedView.classList.add('active-view');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function requestSecureAccess() {
+            if (sessionStorage.getItem("atelier_verified") === "true") { switchView('management'); return; }
+            const key = prompt(localizations[activeLanguage].securityPrompt);
+            if (key === "trizor.admin") { sessionStorage.setItem("atelier_verified", "true"); switchView('management'); }
+            else if (key !== null) alert(localizations[activeLanguage].securityDenial);
+        }
+
+        function changeLanguage(langCode) {
+            activeLanguage = langCode;
+            document.querySelectorAll('.nav-controls .control-link').forEach(link => link.classList.remove('active'));
+            document.getElementById(`lnk-${langCode}`).classList.add('active');
+
+            const lexicon = localizations[langCode];
+            document.getElementById('hero-tag').innerText = lexicon.tagline;
+            document.getElementById('hero-action').innerText = lexicon.discover;
+            document.getElementById('search-input').placeholder = lexicon.searchPlaceholder;
+            document.getElementById('concept-main-title').innerText = lexicon.conceptTitle;
+            document.getElementById('concept-sub-title').innerText = lexicon.conceptSub;
+            document.getElementById('concept-c1-t').innerText = lexicon.c1T;
+            document.getElementById('concept-c1-d').innerText = lexicon.c1D;
+            document.getElementById('concept-c2-t').innerText = lexicon.c2T;
+            document.getElementById('concept-c2-d').innerText = lexicon.c2D;
+            document.getElementById('concept-c3-t').innerText = lexicon.c3T;
+            document.getElementById('concept-c3-d').innerText = lexicon.c3D;
+            document.getElementById('geo-warning-text').innerHTML = lexicon.geoWarning;
+
+            const emptyNoticeStore = document.getElementById('msg-empty-store');
+            if(emptyNoticeStore) emptyNoticeStore.innerText = lexicon.emptyNotice;
+
+            document.getElementById('panel-title-text').innerText = lexicon.panelTitle;
+            document.getElementById('lbl-form-img').innerText = lexicon.lblImg;
+            document.getElementById('lbl-form-name').innerText = lexicon.lblName;
+            document.getElementById('lbl-form-price').innerText = lexicon.lblPrice;
+            document.getElementById('btn-form-submit').innerText = lexicon.btnPublish;
+            document.getElementById('btn-form-return').innerText = lexicon.btnReturn;
+            document.getElementById('panel-stage-title').innerText = lexicon.stageTitle;
+
+            document.getElementById('chk-form-heading').innerText = lexicon.chkHeading;
+            document.getElementById('lbl-chk-firstname').innerText = lexicon.chkFirst;
+            document.getElementById('lbl-chk-lastname').innerText = lexicon.chkLast;
+            document.getElementById('lbl-chk-phone').innerText = lexicon.chkPhone;
+            document.getElementById('lbl-chk-city').innerText = lexicon.chkCity;
+            document.getElementById('btn-chk-submit').innerText = lexicon.chkConfirm;
+
+            document.getElementById('panel-orders-title').innerText = lexicon.panelOrders;
+            document.getElementById('th-date').innerText = lexicon.thDate;
+            document.getElementById('th-prod').innerText = lexicon.thProd;
+            document.getElementById('th-price').innerText = lexicon.thPrice;
+            document.getElementById('th-client').innerText = lexicon.thClient;
+            document.getElementById('th-phone').innerText = lexicon.thPhone;
+            document.getElementById('th-city-col').innerText = lexicon.thCityCol;
+
+            const emptyNoticeAdmin = document.getElementById('msg-empty-admin');
+            if(emptyNoticeAdmin) emptyNoticeAdmin.innerText = (langCode === 'ar') ? "لا توجد منتجات." : "No items listed.";
+            
+            renderOrdersTable();
+            document.body.classList.toggle('rtl-flow', lexicon.isRtl);
+        }
+
+        function synchronizeDashboards() {
+            const layoutSource = document.getElementById('main-storefront-grid');
+            const layoutTarget = document.getElementById('admin-mirror-grid');
+
+            if (itemsCount === 0) {
+                layoutTarget.innerHTML = `<div class="empty-notice" id="msg-empty-admin">${activeLanguage === 'ar' ? 'لا توجد منتجات.' : 'No items listed.'}</div>`;
+            } else {
+                layoutTarget.innerHTML = layoutSource.innerHTML;
+                layoutTarget.querySelectorAll('.item-card').forEach(card => card.onclick = null);
+                layoutTarget.querySelectorAll('.carousel-nav').forEach(btn => btn.style.display = 'none');
+            }
+            renderOrdersTable();
+        }
+
+        // CAROUSEL NAV ENGINE
+        function triggerImageChange(event, direction, elementId) {
+            event.stopPropagation(); 
+            const frame = document.getElementById(elementId);
+            const imageElements = frame.querySelectorAll('.item-img, .checkout-preview-img, .item-fallback');
+            let currentActiveIndex = 0;
+
+            imageElements.forEach((img, idx) => {
+                if (img.classList.contains('visible-img')) currentActiveIndex = idx;
+            });
+
+            imageElements[currentActiveIndex].classList.remove('visible-img');
+            let nextIndex = currentActiveIndex + direction;
+
+            if (nextIndex >= imageElements.length) nextIndex = 0;
+            if (nextIndex < 0) nextIndex = imageElements.length - 1;
+
+            imageElements[nextIndex].classList.add('visible-img');
+        }
+
+        function executePublish() {
+            const assetRawSrc = document.getElementById('inp-img').value.trim();
+            const assetName = document.getElementById('inp-name').value.trim();
+            const assetCost = document.getElementById('inp-price').value.trim();
+
+            if (!assetName || !assetCost) { alert(localizations[activeLanguage].errorFields); return; }
+
+            const primaryGrid = document.getElementById('main-storefront-grid');
+            if (itemsCount === 0) primaryGrid.innerHTML = '';
+
+            const assetArray = assetRawSrc ? assetRawSrc.split(',').map(s => s.trim()) : [""];
+
+            const componentWrapper = document.createElement('div');
+            componentWrapper.className = 'item-card';
+            componentWrapper.style.animationDelay = `${(itemsCount % 4) * 0.15}s`;
+            
+            const escapedSources = JSON.stringify(assetArray).replace(/"/g, '&quot;');
+            componentWrapper.setAttribute('onclick', `openCheckoutSystem(${escapedSources}, "${assetName}", "${assetCost}")`);
+
+            const elementContextId = `carousel-store-${itemsCount}`;
+            let graphicalAssetsHtml = `<div class="item-graphic-box" id="${elementContextId}">`;
+
+            assetArray.forEach((src, idx) => {
+                const dynamicShowClass = idx === 0 ? 'visible-img' : '';
+                if (src && (src.startsWith('http') || src.includes('.'))) {
+                    graphicalAssetsHtml += `<img class="item-img ${dynamicShowClass}" src="${src}" alt="Premium Asset">`;
+                } else {
+                    graphicalAssetsHtml += `<span class="item-fallback ${dynamicShowClass}">${src ? src : 'GOLD_ASSET.PNG'}</span>`;
+                }
+            });
+
+            if (assetArray.length > 1) {
+                graphicalAssetsHtml += `
+                    <div class="carousel-nav carousel-prev" onclick="triggerImageChange(event, -1, '${elementContextId}')">‹</div>
+                    <div class="carousel-nav carousel-next" onclick="triggerImageChange(event, 1, '${elementContextId}')">›</div>
+                `;
+            }
+            graphicalAssetsHtml += `</div>`;
+
+            componentWrapper.innerHTML = `${graphicalAssetsHtml}<div class="item-details"><h3 class="item-name">${assetName}</h3><span class="item-cost">${assetCost}</span></div>`;
+            primaryGrid.appendChild(componentWrapper);
+            itemsCount++;
+
+            document.getElementById('inp-img').value = '';
+            document.getElementById('inp-name').value = '';
+            document.getElementById('inp-price').value = '';
+
+            synchronizeDashboards();
+            alert(localizations[activeLanguage].successNotify);
+        }
+
+        function openCheckoutSystem(assets, name, price) {
+            document.getElementById('client-firstname').value = '';
+            document.getElementById('client-lastname').value = '';
+            document.getElementById('client-phone').value = '';
+
+            document.getElementById('chk-preview-title').innerText = name;
+            document.getElementById('chk-preview-cost').innerText = price;
+
+            const previewBox = document.getElementById('chk-preview-box');
+            const elementContextId = `carousel-modal-preview`;
+            let previewHtml = "";
+
+            assets.forEach((src, idx) => {
+                const dynamicShowClass = idx === 0 ? 'visible-img' : '';
+                if (src && (src.startsWith('http') || src.includes('.'))) {
+                    previewHtml += `<img class="checkout-preview-img ${dynamicShowClass}" src="${src}" alt="Acquisition Preview">`;
+                } else {
+                    previewHtml += `<span class="item-fallback ${dynamicShowClass}">${src ? src : 'GOLD_ASSET.PNG'}</span>`;
+                }
+            });
+
+            if (assets.length > 1) {
+                previewHtml += `
+                    <div class="carousel-nav carousel-prev" onclick="triggerImageChange(event, -1, '${elementContextId}')">‹</div>
+                    <div class="carousel-nav carousel-next" onclick="triggerImageChange(event, 1, '${elementContextId}')">›</div>
+                `;
+            }
+
+            previewBox.innerHTML = previewHtml;
+            previewBox.id = elementContextId; 
+            
+            document.getElementById('checkout-modal').classList.add('active-modal');
+        }
+
+        function closeCheckoutSystem() { document.getElementById('checkout-modal').classList.remove('active-modal'); }
+
+        function submitAcquisitionOrder() {
+            const lex = localizations[activeLanguage];
+            const firstName = document.getElementById('client-firstname').value.trim();
+            const lastName = document.getElementById('client-lastname').value.trim();
+            const phone = document.getElementById('client-phone').value.trim();
+            const city = document.getElementById('client-city').value;
+            const product = document.getElementById('chk-preview-title').innerText;
+            const price = document.getElementById('chk-preview-cost').innerText;
+
+            if (!firstName || !lastName || !phone) { alert(lex.errForm); return; }
+            if (!/^(5|6|7)\d{8}$/.test(phone)) { alert(lex.errPhone); return; }
+
+            const creationTimestamp = new Date().toLocaleString(activeLanguage === 'ar' ? 'ar-DZ' : 'fr-FR');
+            ordersDatabase.unshift({
+                timestamp: creationTimestamp,
+                productName: product,
+                productPrice: price,
+                buyerName: `${firstName.toUpperCase()} ${lastName}`,
+                phoneContact: `+213 ${phone}`,
+                locationCity: city
+            });
+
+            alert(lex.orderSuccess);
+            closeCheckoutSystem();
+        }
+
+        function renderOrdersTable() {
+            const tableBody = document.getElementById('orders-log-rows');
+            if (!tableBody) return;
+
+            if (ordersDatabase.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="6" class="empty-notice" style="border:none;">${localizations[activeLanguage].noOrders}</td></tr>`;
+                return;
+            }
+
+            tableBody.innerHTML = '';
+            ordersDatabase.forEach(order => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td style="color:var(--text-dim); font-size:11px;">${order.timestamp}</td>
+                    <td class="table-gold-txt" style="font-weight:400;">${order.productName}</td>
+                    <td class="table-gold-txt">${order.productPrice}</td>
+                    <td style="font-weight:600; text-transform:uppercase;">${order.buyerName}</td>
+                    <td style="font-weight:600; color:var(--text-dim);">${order.phoneContact}</td>
+                    <td><span style="background:var(--warn-bg); border:1px solid var(--border-fine); padding:4px 10px; color:var(--gold-solid); font-weight:600; font-size:11px;">${order.locationCity}</span></td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>
